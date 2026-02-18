@@ -1,6 +1,6 @@
 import React from 'react';
 import { Phone, Mail, MapPin, Facebook, Instagram, Twitter } from 'lucide-react';
-import { shopInfo } from '../data/mock';
+import { shopInfo } from '../services/api';
 
 const Footer = () => {
   const scrollToSection = (sectionId) => {

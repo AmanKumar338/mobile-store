@@ -1,7 +1,7 @@
 import React from 'react';
 import { Smartphone, Award, Clock, Shield } from 'lucide-react';
 import { Button } from './ui/button';
-import { shopInfo } from '../data/mock';
+import { shopInfo } from '../services/api';
 
 const Hero = () => {
   const scrollToSection = (sectionId) => {

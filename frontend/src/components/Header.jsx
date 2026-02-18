@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Menu, X } from 'lucide-react';
 import { Button } from './ui/button';
-import { shopInfo } from '../data/mock';
+import { shopInfo } from '../services/api';
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
