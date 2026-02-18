@@ -1,29 +1,46 @@
-import React, { useState } from 'react';
-import { Search, Filter, Star, ShoppingCart, Info } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, Filter, Star, ShoppingCart, Info, Loader2 } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog';
-import { mockProducts, brands } from '../data/mock';
+import { getProducts, brands } from '../services/api';
 
 const ProductCatalog = () => {
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Filter products
-  const filteredProducts = mockProducts.filter(product => {
-    const matchesBrand = selectedBrand === 'All' || product.brand === selectedBrand;
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         product.brand.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesBrand && matchesSearch;
-  });
+  // Fetch products from API
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const data = await getProducts({
+          brand: selectedBrand !== 'All' ? selectedBrand : undefined,
+          search: searchQuery || undefined
+        });
+        setProducts(data);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching products:', err);
+        setError('Failed to load products. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [selectedBrand, searchQuery]);
 
   // Sort products
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
+  const sortedProducts = [...products].sort((a, b) => {
     switch (sortBy) {
       case 'price-low':
         return a.price - b.price;
@@ -104,11 +121,26 @@ const ProductCatalog = () => {
           </div>
 
           <div className="mt-4 text-sm text-slate-600">
-            Showing {sortedProducts.length} of {mockProducts.length} products
+            Showing {sortedProducts.length} products
           </div>
         </div>
 
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center items-center py-20">
+            <Loader2 className="animate-spin text-blue-600" size={48} />
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && !loading && (
+          <div className="text-center py-12">
+            <p className="text-xl text-red-500">{error}</p>
+          </div>
+        )}
+
         {/* Products Grid */}
+        {!loading && !error && (
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {sortedProducts.map((product) => (
             <Card key={product.id} className="overflow-hidden hover:shadow-2xl transition-all duration-300 group border-2 border-transparent hover:border-blue-500">
@@ -171,7 +203,9 @@ const ProductCatalog = () => {
           ))}
         </div>
 
-        {sortedProducts.length === 0 && (
+        )}
+
+        {!loading && !error && sortedProducts.length === 0 && (
           <div className="text-center py-12">
             <p className="text-xl text-slate-500">No products found matching your criteria.</p>
           </div>
