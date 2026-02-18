@@ -1,16 +1,34 @@
-import React, { useState } from 'react';
-import { X, Plus, ArrowRightLeft, Check, X as XIcon } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Plus, ArrowRightLeft, Check, X as XIcon, Loader2 } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Badge } from './ui/badge';
-import { mockProducts } from '../data/mock';
+import { getProducts } from '../services/api';
 
 const PhoneComparison = () => {
   const [compareSlots, setCompareSlots] = useState([null, null, null]);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const data = await getProducts();
+        setProducts(data);
+      } catch (err) {
+        console.error('Error fetching products:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   const addToCompare = (slotIndex, productId) => {
-    const product = mockProducts.find(p => p.id === parseInt(productId));
+    const product = products.find(p => p.id === productId);
     const newSlots = [...compareSlots];
     newSlots[slotIndex] = product;
     setCompareSlots(newSlots);
@@ -38,7 +56,7 @@ const PhoneComparison = () => {
     const selectedIds = compareSlots
       .map((p, idx) => idx !== currentSlotIndex && p ? p.id : null)
       .filter(id => id !== null);
-    return mockProducts.filter(p => !selectedIds.includes(p.id));
+    return products.filter(p => !selectedIds.includes(p.id));
   };
 
   const hasAnyProduct = compareSlots.some(slot => slot !== null);
@@ -105,7 +123,7 @@ const PhoneComparison = () => {
                       </SelectTrigger>
                       <SelectContent>
                         {getAvailableProducts(index).map(p => (
-                          <SelectItem key={p.id} value={p.id.toString()}>
+                          <SelectItem key={p.id} value={p.id}>
                             {p.brand} - {p.name}
                           </SelectItem>
                         ))}

@@ -1,10 +1,29 @@
-import React from 'react';
-import { Clock, Tag, TrendingUp } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Clock, Tag, TrendingUp, Loader2 } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
-import { specialOffers } from '../data/mock';
+import { getOffers } from '../services/api';
 
 const SpecialOffers = () => {
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchOffers = async () => {
+      try {
+        setLoading(true);
+        const data = await getOffers();
+        setOffers(data);
+      } catch (err) {
+        console.error('Error fetching offers:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOffers();
+  }, []);
+
   return (
     <section id="offers" className="py-20 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       <div className="container mx-auto px-4">
@@ -20,8 +39,13 @@ const SpecialOffers = () => {
           </p>
         </div>
 
+        {loading ? (
+          <div className="flex justify-center items-center py-20">
+            <Loader2 className="animate-spin text-blue-600" size={48} />
+          </div>
+        ) : (
         <div className="grid md:grid-cols-3 gap-8">
-          {specialOffers.map((offer) => (
+          {offers.map((offer) => (
             <Card key={offer.id} className="overflow-hidden hover:shadow-2xl transition-all duration-300 group border-2 border-transparent hover:border-blue-500">
               <div className="relative h-48 overflow-hidden">
                 <img
@@ -59,6 +83,7 @@ const SpecialOffers = () => {
             </Card>
           ))}
         </div>
+        )}
 
         {/* Additional Benefits */}
         <div className="mt-16 grid md:grid-cols-3 gap-6">
